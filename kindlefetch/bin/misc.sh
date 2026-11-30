@@ -659,3 +659,24 @@ confirm_if_duplicate() {
     read -r dup_choice
     [ "$dup_choice" = "y" ] || [ "$dup_choice" = "Y" ]
 }
+
+# Shown after a successful download, so the user is not dropped back into the
+# result list when they wanted something else. Echoes the action chosen:
+# results, search, menu.
+#
+# The menu goes to stderr because callers read the answer through $(...).
+post_download_choice() {
+    {
+        echo ""
+        echo "1. Back to search results"
+        echo "2. New search"
+        echo "3. Main menu"
+        echo -n "Choose option [1]: "
+    } >&2
+    read -r pd_choice
+    case "$pd_choice" in
+        2) echo search ;;
+        3) echo menu ;;
+        *) echo results ;;
+    esac
+}

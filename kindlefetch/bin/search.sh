@@ -413,6 +413,7 @@ search_books() {
                             continue
                         fi
 
+                        local downloaded=false
                         while true; do
                             if [ "$lgli_available" = false ] && [ "$zlib_available" = false ]; then
                                 echo "There are no available sources for this book right now."
@@ -441,6 +442,7 @@ search_books() {
                                             echo "Download from lgli failed."
                                             sleep 2
                                         else
+                                            downloaded=true
                                             break
                                         fi
                                     else
@@ -455,6 +457,7 @@ search_books() {
                                                 echo "Download from zlib failed."
                                                 sleep 2
                                             else
+                                                downloaded=true
                                                 break
                                             fi
                                         else
@@ -483,6 +486,7 @@ search_books() {
                                                             echo "Download from zlib failed."
                                                             sleep 2
                                                         else
+                                                            downloaded=true
                                                             break 2
                                                         fi
                                                     else
@@ -512,10 +516,17 @@ search_books() {
                             esac
                         done
 
-                        # busybox read supports neither -n nor -s, so upstream's
-                        # `read -n 1 -s` fails with "invalid option" on-device.
-                        printf "\nPress Enter to continue..."
-                        read -r _continue
+                        if [ "$downloaded" = true ]; then
+                            case "$(post_download_choice)" in
+                                search) search_books; return $? ;;
+                                menu)   return 0 ;;
+                            esac
+                        else
+                            # busybox read supports neither -n nor -s, so upstream's
+                            # `read -n 1 -s` fails with "invalid option" on-device.
+                            printf "\nPress Enter to continue..."
+                            read -r _continue
+                        fi
                     else
                         echo "Invalid selection (must be between 1 and $items_on_page)"
                         sleep 2
