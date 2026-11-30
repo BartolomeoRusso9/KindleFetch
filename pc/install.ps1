@@ -1,6 +1,6 @@
 # KindleFetch for PC - Windows installer.
 #
-#   irm https://raw.githubusercontent.com/jokot/KindleFetch/main/pc/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/BartolomeoRusso9/KindleFetch/main/pc/install.ps1 | iex
 #
 # Installs for the current user only (no admin rights needed):
 #   %LOCALAPPDATA%\Programs\KindleFetch\kindlefetch.exe
@@ -13,7 +13,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'   # Invoke-WebRequest is very slow with the progress bar on
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$Repo = 'jokot/KindleFetch'
+$Repo = 'BartolomeoRusso9/KindleFetch'
 $InstallDir = Join-Path $env:LOCALAPPDATA 'Programs\KindleFetch'
 $Exe = Join-Path $InstallDir 'kindlefetch.exe'
 $Shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'KindleFetch.lnk'

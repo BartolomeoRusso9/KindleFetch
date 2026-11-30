@@ -19,7 +19,7 @@ import (
 // Set at build time with -ldflags "-X main.version=...".
 var version = "dev"
 
-const repo = "jokot/KindleFetch"
+const repo = "BartolomeoRusso9/KindleFetch"
 
 var in = bufio.NewReader(os.Stdin)
 

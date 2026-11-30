@@ -1,4 +1,4 @@
-module github.com/jokot/KindleFetch/pc
+module github.com/BartolomeoRusso9/KindleFetch/pc
 
 go 1.26.0
 

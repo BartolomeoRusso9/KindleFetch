@@ -170,7 +170,7 @@ get_version() {
     local api_response
     api_response="$(curl -s --max-time 10 -A "$USER_AGENT" \
         -H "Accept: application/vnd.github.v3+json" \
-        "https://api.github.com/repos/jokot/KindleFetch/commits")" || {
+        "https://api.github.com/repos/BartolomeoRusso9/KindleFetch/commits")" || {
         # Sent to stderr only, so a Kindle that cannot reach the API does not
         # get three lines of noise on the main screen.
         echo "Failed to fetch version from GitHub API" >&2
@@ -190,7 +190,7 @@ check_for_updates() {
     local latest_sha="$(curl -s --max-time 10 -A "$USER_AGENT" \
         -H "Accept: application/vnd.github.v3+json" \
         -H "Cache-Control: no-cache" \
-        "https://api.github.com/repos/jokot/KindleFetch/commits?per_page=1" | \
+        "https://api.github.com/repos/BartolomeoRusso9/KindleFetch/commits?per_page=1" | \
         grep -o -E '"sha": "[0-9a-f]+"' | head -1 | cut -d'"' -f4 | cut -c1-7)"
     
     if [ -n "$latest_sha" ] && [ "$current_sha" != "$latest_sha" ]; then

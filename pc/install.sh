@@ -1,7 +1,7 @@
 #!/bin/sh
 # KindleFetch for PC - macOS (and Linux) installer.
 #
-#   curl -fsSL https://raw.githubusercontent.com/jokot/KindleFetch/main/pc/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/BartolomeoRusso9/KindleFetch/main/pc/install.sh | sh
 #
 # Installs for the current user only (no sudo needed):
 #   ~/.local/bin/kindlefetch
@@ -13,7 +13,7 @@
 
 set -eu
 
-REPO="jokot/KindleFetch"
+REPO="BartolomeoRusso9/KindleFetch"
 BIN_DIR="$HOME/.local/bin"
 BIN="$BIN_DIR/kindlefetch"
 LAUNCHER="$HOME/Applications/KindleFetch.command"

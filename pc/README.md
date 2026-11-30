@@ -9,7 +9,7 @@ book straight into its `documents` folder.
 **Windows** - open PowerShell and run:
 
 ```powershell
-irm https://raw.githubusercontent.com/jokot/KindleFetch/main/pc/install.ps1 | iex
+irm https://raw.githubusercontent.com/BartolomeoRusso9/KindleFetch/main/pc/install.ps1 | iex
 ```
 
 Then start **KindleFetch** from the Start Menu, or type `kindlefetch` in a new
@@ -18,7 +18,7 @@ terminal window. No administrator rights are needed.
 **macOS** - open Terminal and run:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/jokot/KindleFetch/main/pc/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/BartolomeoRusso9/KindleFetch/main/pc/install.sh | sh
 ```
 
 Then type `kindlefetch` in a new Terminal window, or double-click
@@ -81,13 +81,13 @@ Settings, including the Z-Library login, are stored in
 Windows (PowerShell):
 
 ```powershell
-$env:KF_UNINSTALL='1'; irm https://raw.githubusercontent.com/jokot/KindleFetch/main/pc/install.ps1 | iex; Remove-Item Env:KF_UNINSTALL
+$env:KF_UNINSTALL='1'; irm https://raw.githubusercontent.com/BartolomeoRusso9/KindleFetch/main/pc/install.ps1 | iex; Remove-Item Env:KF_UNINSTALL
 ```
 
 macOS:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/jokot/KindleFetch/main/pc/install.sh | KF_UNINSTALL=1 sh
+curl -fsSL https://raw.githubusercontent.com/BartolomeoRusso9/KindleFetch/main/pc/install.sh | KF_UNINSTALL=1 sh
 ```
 
 Downloaded books and settings are kept.

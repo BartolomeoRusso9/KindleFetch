@@ -2,8 +2,8 @@
 
 # KindleFetch
 # Made by justrals (https://github.com/justrals/KindleFetch)
-# Fork maintained at https://github.com/jokot/KindleFetch
-# (builds on joelstitch/KindleFetch)
+# Fork maintained at https://github.com/BartolomeoRusso9/KindleFetch
+# (merges the best of jokot, joelstitch, yaboyJer, jkpth and fauly forks)
 
 # Variables
 SCRIPT_DIR=$(dirname "$(readlink -f "$0")")
@@ -76,7 +76,7 @@ main_menu() {
 | . \| | | | | (_| | |  __/ | |  __/ || (__| | | |
 |_|\_\_|_| |_|\__,_|_|\___|_|  \___|\__\___|_| |_|
                                                 
-$(load_version) | https://github.com/jokot/KindleFetch
+$(load_version) | https://github.com/BartolomeoRusso9/KindleFetch
 "
         if $UPDATE_AVAILABLE; then
             echo "Update available! Select option 6 to install."
