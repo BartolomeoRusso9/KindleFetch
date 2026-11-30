@@ -580,3 +580,44 @@ refresh_mirror_lists() {
 
     return 0
 }
+# is_valid_book_file <path>
+#
+# True when <path> looks like a real book rather than an error page. File CDNs
+# behind Libgen (booksdl.*) intermittently answer 503, or even their nginx
+# welcome page with a "successful" 200, and curl saves either one as if it were
+# the book. A real book is never this small and never starts with HTML markup.
+is_valid_book_file() {
+    local f="$1" size
+    [ -f "$f" ] || return 1
+    size="$(wc -c < "$f" 2>/dev/null)"
+    [ "${size:-0}" -gt 2048 ] || return 1
+    if head -c 256 "$f" | tr -d '\0' | grep -qi -e 'doctype' -e '<html'; then
+        return 1
+    fi
+    return 0
+}
+
+# download_book_file <url> <dest> [extra curl args...]
+#
+# Downloads with up to three attempts, keeping only a file that passes
+# is_valid_book_file. Partial or bogus files are removed on failure.
+download_book_file() {
+    local url="$1" dest="$2" attempt=1
+    shift 2
+    while [ "$attempt" -le 3 ]; do
+        if curl -# -L --max-time 900 -A "$USER_AGENT" "$@" -o "$dest" "$url" \
+           && is_valid_book_file "$dest"; then
+            return 0
+        fi
+        if [ -f "$dest" ] && ! is_valid_book_file "$dest"; then
+            echo "The server sent an error page instead of the book." >&2
+        fi
+        rm -f "$dest"
+        if [ "$attempt" -lt 3 ]; then
+            echo "Retrying in 5s (attempt $((attempt + 1)) of 3)..." >&2
+            sleep 5
+        fi
+        attempt=$((attempt + 1))
+    done
+    return 1
+}

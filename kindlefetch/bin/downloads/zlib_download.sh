@@ -128,8 +128,7 @@ zlib_download() {
     printf "\nBook: $title\nExtension: $ext\nFile size: $file_size\nMD5: $md5\n"
     printf "\nProgress (Press Ctrl + c to stop):\n"
 
-    if curl -L --progress-bar --max-time 600 -A "$USER_AGENT" \
-            -b "$ZLIB_COOKIES_FILE" -o "$final_location" "$ddl"; then
+    if download_book_file "$ddl" "$final_location" -b "$ZLIB_COOKIES_FILE"; then
         printf "\nDownload successful!\n"
         echo "Saved to: $final_location"
         return 0

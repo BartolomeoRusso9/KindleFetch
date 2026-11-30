@@ -103,7 +103,7 @@ lgli_download() {
 
     printf '\nProgress (Press Ctrl + c to stop):\n'
 
-    if curl -# -L --max-time 900 -A "$USER_AGENT" -o "$final_location" "$download_url"; then
+    if download_book_file "$download_url" "$final_location"; then
         printf '\nDownload successful!\n'
         echo "Saved to: $final_location"
         return 0
