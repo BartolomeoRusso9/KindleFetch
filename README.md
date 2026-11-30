@@ -15,6 +15,7 @@ This fork collects the most useful work from the active KindleFetch forks:
 |---|---|
 | [jokot](https://github.com/jokot/KindleFetch) / [joelstitch](https://github.com/joelstitch/KindleFetch) | Search through the Z-Library app API, then Libgen, then Anna's Archive; mirrors checked by content, not only by status code; live mirror ranking from open-slum.org; clear messages when a search fails (DNS, TLS, bot challenge, no results); multi-language filter; network diagnostics; KindleFetch for PC |
 | [yaboyJer](https://github.com/yaboyJer/yaKindleFetch) | Downloaded files are checked and retried when a mirror sends an error page; warning before downloading a book you already have; library manager with `d[n]` to delete and `u` to go up; filters kept across updates; JSON parsing fix |
+| [renkasiyas](https://github.com/justrals/KindleFetch/pull/49) | Setting to choose the search source: automatic, Z-Library, Libgen or Anna's Archive |
 | [jkpth](https://github.com/jkpth/KindleFetch) | Choice after a download: back to results, new search or main menu |
 | [fauly](https://github.com/fauly/KindleFetch) | Script path found without `readlink -f`, which some BusyBox builds lack |
 
