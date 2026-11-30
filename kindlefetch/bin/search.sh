@@ -128,8 +128,8 @@ search_books() {
     echo "Searching for '$query' (page $page)..."
 
     local filters=""
-    if [ -f "$SCRIPT_DIR"/tmp/current_filter_params ]; then
-        filters=$(cat "$SCRIPT_DIR/tmp/current_filter_params")
+    if [ -f "$CURRENT_PARAMS_FILE" ]; then
+        filters=$(cat "$CURRENT_PARAMS_FILE")
     fi
     
     local encoded_query="$(urlencode "$query")"

@@ -49,7 +49,7 @@ zlib_search() {
 
     # Declared local so that sourcing the filter file below cannot leak them.
     local content_filter="" ext_filter="" lang_filter="" src_filter="" sort_filter=""
-    [ -f "$SCRIPT_DIR/tmp/current_filters" ] && . "$SCRIPT_DIR/tmp/current_filters" 2>/dev/null
+    [ -f "$CURRENT_FILTERS_FILE" ] && . "$CURRENT_FILTERS_FILE" 2>/dev/null
 
     # The query goes through --data-urlencode, so it needs no encoding here.
     # curl does not glob -d data, so the [] in the field names is sent as-is.
