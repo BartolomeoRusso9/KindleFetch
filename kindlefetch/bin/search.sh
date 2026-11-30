@@ -407,6 +407,12 @@ search_books() {
                                 ;;
                         esac
 
+                        # Skip the source menu entirely if the user already
+                        # owns this book and does not want a second copy.
+                        if ! confirm_if_duplicate "$(get_json_value "$book_info" "title")"; then
+                            continue
+                        fi
+
                         while true; do
                             if [ "$lgli_available" = false ] && [ "$zlib_available" = false ]; then
                                 echo "There are no available sources for this book right now."

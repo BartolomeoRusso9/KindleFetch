@@ -621,3 +621,41 @@ download_book_file() {
     done
     return 1
 }
+
+normalize_name() {
+    printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | \
+        sed -e 's/[^a-z0-9]//g'
+}
+
+# Print every file in $KINDLE_DOCUMENTS (two levels deep) whose name contains
+# the normalized title. Filenames are sanitized on download, so comparing only
+# letters and digits is what lets "Dune: Messiah" match "Dune__Messiah.epub".
+find_local_books() {
+    local norm_title f base
+    norm_title="$(normalize_name "$1")"
+    # Very short titles would match almost every file.
+    [ ${#norm_title} -lt 4 ] && return 0
+    [ -d "$KINDLE_DOCUMENTS" ] || return 0
+    for f in "$KINDLE_DOCUMENTS"/* "$KINDLE_DOCUMENTS"/*/*; do
+        [ -f "$f" ] || continue
+        base="$(basename "$f")"
+        case "$(normalize_name "${base%.*}")" in
+            *"$norm_title"*) echo "$f" ;;
+        esac
+    done
+}
+
+# Ask before downloading a book the library already seems to have.
+# Returns 1 when the user chooses to cancel.
+confirm_if_duplicate() {
+    local matches
+    matches="$(find_local_books "$1")"
+    [ -n "$matches" ] || return 0
+    echo ""
+    echo "'$1' seems to be in your library already:"
+    echo "$matches" | sed 's/^/  /'
+    echo ""
+    echo -n "Download it anyway? [y/N]: "
+    read -r dup_choice
+    [ "$dup_choice" = "y" ] || [ "$dup_choice" = "Y" ]
+}
