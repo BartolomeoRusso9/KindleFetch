@@ -34,6 +34,7 @@ settings_menu() {
         echo "   ZLibrary - ${ZLIB_URL}"
         echo "8. Change URLs"
         echo "9. Network diagnostics"
+        echo "10. Search source: ${SEARCH_SOURCE:-auto}"
         echo ""
         echo "q. Back to main menu"
         echo ""
@@ -215,6 +216,25 @@ settings_menu() {
                 ;;
             9)
                 run_diagnostics
+                ;;
+            10)
+                echo ""
+                echo "1. Automatic (Z-Library, then Libgen, then Anna's Archive)"
+                echo "2. Z-Library only"
+                echo "3. Library Genesis only"
+                echo "4. Anna's Archive only"
+                echo -n "Choose search source: "
+                read -r src_choice
+                case "$src_choice" in
+                    1) SEARCH_SOURCE=auto ;;
+                    2) SEARCH_SOURCE=zlib ;;
+                    3) SEARCH_SOURCE=lgli ;;
+                    4) SEARCH_SOURCE=annas ;;
+                    *) echo "Invalid choice"; sleep 2; continue ;;
+                esac
+                save_config
+                echo "Search source set to $SEARCH_SOURCE"
+                sleep 2
                 ;;
             [qQ])
                 break

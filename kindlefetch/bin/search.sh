@@ -112,6 +112,37 @@ search_report_failure() {
     sleep 3
 }
 
+# The search_via_* helpers set source_kind, which is local to search_books;
+# shell locals are dynamically scoped, so the caller sees the assignment.
+# Each also expects query, encoded_query, page, filters and html_file from it.
+search_via_zlib() {
+    zlib_search "$query" "$html_file" || return 1
+    source_kind="zlib"
+    # zlib_search sets ZLIB_URL to whichever mirror answered; remember it.
+    save_config
+}
+
+search_via_lgli() {
+    lgli_search "$encoded_query" "$page" "$html_file" || return 1
+    source_kind="lgli"
+    # lgli_search sets LGLI_URL to whichever mirror answered; remember it so
+    # the next launch starts from a host known to have worked.
+    save_config
+}
+
+search_via_annas() {
+    [ -n "$ANNAS_URL" ] || return 1
+    if http_fetch "$html_file" \
+            "$ANNAS_URL/search?page=${page}&q=${encoded_query}${filters}" --max-time 12 \
+       && ! is_junk_response "$html_file" \
+       && grep -Fq 'href="/md5/' "$html_file" 2>/dev/null; then
+        source_kind="annas"
+        return 0
+    fi
+    [ -z "$NET_FAIL_STAGE" ] && NET_FAIL_STAGE="challenge"
+    return 1
+}
+
 search_books() {
     local query="$1"
     local page="${2:-1}"
@@ -136,40 +167,32 @@ search_books() {
     local html_file="$TMP_DIR/.kf_search.$$"
     local source_kind=""
 
-    # Z-Library's app API first: its website is behind DiamWall, but /eapi/
-    # answers curl with JSON. Then Libgen, which serves plain HTML when it is
-    # up. Anna's Archive last - it returns 403 (DDoS-Guard) on /search from
-    # every known mirror, even though its homepage answers 200, which is what
-    # made this look like "no results" rather than a network failure.
-    if zlib_search "$query" "$html_file"; then
-        source_kind="zlib"
-        # zlib_search sets ZLIB_URL to whichever mirror answered; remember it.
-        save_config
-    elif [ "$NET_FAIL_STAGE" = "no-match" ]; then
-        # Z-Library answered and has nothing. Its catalogue already includes
-        # Libgen's, so the fallbacks would only add their timeouts.
-        :
-    else
-        echo "Z-Library returned nothing; trying Libgen..."
-        if lgli_search "$encoded_query" "$page" "$html_file"; then
-            source_kind="lgli"
-            # lgli_search sets LGLI_URL to whichever mirror answered; remember it so
-            # the next launch starts from a host known to have worked.
-            save_config
-        elif [ -n "$ANNAS_URL" ]; then
-            # A long shot while the block is in place, but it costs one request and
-            # means the app starts working again by itself if that ever changes.
-            echo "Libgen returned nothing; trying Anna's Archive..."
-            if http_fetch "$html_file" \
-                    "$ANNAS_URL/search?page=${page}&q=${encoded_query}${filters}" --max-time 12 \
-               && ! is_junk_response "$html_file" \
-               && grep -Fq 'href="/md5/' "$html_file" 2>/dev/null; then
-                source_kind="annas"
-            elif [ -z "$NET_FAIL_STAGE" ]; then
-                NET_FAIL_STAGE="challenge"
+    # SEARCH_SOURCE (Settings > 10) picks the backend. "auto" tries Z-Library's
+    # app API first: its website is behind DiamWall, but /eapi/ answers curl
+    # with JSON. Then Libgen, which serves plain HTML when it is up. Anna's
+    # Archive last - it returns 403 (DDoS-Guard) on /search from every known
+    # mirror, even though its homepage answers 200. Forcing a single source
+    # skips the wait on backends that are blocked from the user's network.
+    case "${SEARCH_SOURCE:-auto}" in
+        zlib)  search_via_zlib ;;
+        lgli)  search_via_lgli ;;
+        annas) search_via_annas ;;
+        *)
+            if search_via_zlib; then
+                :
+            elif [ "$NET_FAIL_STAGE" = "no-match" ]; then
+                # Z-Library answered and has nothing. Its catalogue already
+                # includes Libgen's, so the fallbacks would only add timeouts.
+                :
+            else
+                echo "Z-Library returned nothing; trying Libgen..."
+                if ! search_via_lgli; then
+                    echo "Libgen returned nothing; trying Anna's Archive..."
+                    search_via_annas
+                fi
             fi
-        fi
-    fi
+            ;;
+    esac
 
     if [ -z "$source_kind" ]; then
         rm -f "$html_file"

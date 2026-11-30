@@ -23,6 +23,8 @@ UPDATE_AVAILABLE=false
 CREATE_SUBFOLDERS=false
 COMPACT_OUTPUT=false
 RESULTS_PER_PAGE=10
+# auto | zlib | lgli | annas. An older config without the key keeps "auto".
+SEARCH_SOURCE=auto
 
 # Check if running on a Kindle
 if ! { [ -f "/etc/prettyversion.txt" ] || [ -d "/mnt/us" ] || pgrep "lipc-daemon" >/dev/null; }; then
