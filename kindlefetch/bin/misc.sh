@@ -142,7 +142,15 @@ sanitize_filename() {
 }
 
 get_json_value() {
-    echo "$1" | grep -o "\"$2\"[[:space:]]*:[[:space:]]*\"[^\"]*\"" | sed "s/\"$2\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\"/\1/" || \
+    # Check grep's match itself: sed exits 0 even on empty input, so testing
+    # the pipeline status (as upstream did) meant the unquoted-value fallback
+    # below could never run, and numeric fields such as "id" came back empty.
+    local string_match
+    string_match="$(echo "$1" | grep -o "\"$2\"[[:space:]]*:[[:space:]]*\"[^\"]*\"")"
+    if [ -n "$string_match" ]; then
+        echo "$string_match" | sed "s/\"$2\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\"/\1/"
+        return 0
+    fi
     echo "$1" | grep -o "\"$2\"[[:space:]]*:[[:space:]]*[^,}]*" | sed "s/\"$2\"[[:space:]]*:[[:space:]]*\([^,}]*\)/\1/"
 }
 
