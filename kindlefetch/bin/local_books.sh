@@ -95,46 +95,48 @@ list_local_books() {
         
         echo ""
         echo "--------------------------------"
-        echo "n: Go up to parent directory"
-        echo "d: Delete directory"
+        echo "[n]: Open folder n"
+        echo "d[n]: Delete item n (book or folder)"
+        echo "u: Up to parent directory"
         echo "q: Back to main menu"
         echo ""
 
-        total_items=$(( $(wc -l < "$TMP_DIR"/kindle_folders.list 2>/dev/null) + $(wc -l < "$TMP_DIR"/kindle_books.list 2>/dev/null) ))
-        
+        local folder_count
+        folder_count=$(wc -l < "$TMP_DIR"/kindle_folders.list 2>/dev/null)
+        total_items=$(( folder_count + $(wc -l < "$TMP_DIR"/kindle_books.list 2>/dev/null) ))
+
         echo -n "Enter choice: "
         read -r choice
-        
+
+        # Opening and deleting used to share bare numbers, so a typo on a file
+        # number went straight to a delete prompt. Deleting now needs "d".
         case "$choice" in
             [qQ])
                 return 0
                 ;;
-            [nN])
+            [uUnN])
                 current_dir=$(dirname "$current_dir")
                 ;;
-            [dD])
-                echo -n "Enter directory number to delete: "
-                read -r dir_num
-                if echo "$dir_num" | grep -qE '^[0-9]+$'; then
-                    if [ "$dir_num" -le $(wc -l < "$TMP_DIR"/kindle_folders.list 2>/dev/null) ]; then
-                        delete_directory "$dir_num"
+            [dD][0-9]*)
+                local del_num="${choice#[dD]}"
+                if echo "$del_num" | grep -qE '^[0-9]+$' && [ "$del_num" -ge 1 ] && [ "$del_num" -le "$total_items" ]; then
+                    if [ "$del_num" -le "$folder_count" ]; then
+                        delete_directory "$del_num"
                     else
-                        echo "Invalid directory number"
-                        sleep 2
+                        delete_book "$((del_num - folder_count))"
                     fi
+                    sleep 1
+                else
+                    echo "Invalid selection (use d1 to d$total_items)"
+                    sleep 2
                 fi
                 ;;
             *)
-                if echo "$choice" | grep -qE '^[0-9]+$'; then
-                    if [ "$choice" -ge 1 ] && [ "$choice" -le "$total_items" ]; then
-                        if [ "$choice" -le $(wc -l < "$TMP_DIR"/kindle_folders.list 2>/dev/null) ]; then
-                            current_dir=$(sed -n "${choice}p" "$TMP_DIR"/kindle_folders.list)
-                        else
-                            file_index=$((choice - $(wc -l < "$TMP_DIR"/kindle_folders.list 2>/dev/null)))
-                            delete_book "$file_index"
-                        fi
+                if echo "$choice" | grep -qE '^[0-9]+$' && [ "$choice" -ge 1 ] && [ "$choice" -le "$total_items" ]; then
+                    if [ "$choice" -le "$folder_count" ]; then
+                        current_dir=$(sed -n "${choice}p" "$TMP_DIR"/kindle_folders.list)
                     else
-                        echo "Invalid selection (must be between 1 and $total_items)"
+                        echo "That is a book. Use d$choice to delete it."
                         sleep 2
                     fi
                 else
